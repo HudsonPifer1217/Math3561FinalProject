@@ -164,8 +164,6 @@ norm_A3 = infinity_norm(A3)
 norm_A1_inverse = infinity_norm(A1_inverse)
 norm_A2_inverse = infinity_norm(A2_inverse)
 norm_A3_inverse = infinity_norm(A3_inverse)
-#calls each of the normal A1,A2,A3, and inverse versions
-
 condition_A1 = norm_A1 * norm_A1_inverse
 condition_A2 = norm_A2 * norm_A2_inverse
 condition_A3 = norm_A3 * norm_A3_inverse
@@ -175,8 +173,6 @@ print("Condition Number A1:", condition_A1)
 print("Condition Number A2:", condition_A2)
 print("Condition Number A3:", condition_A3)
 #just a check for me to see everything is going as expected
-
-
 norm_A = max(norm_A1, norm_A2, norm_A3)
 norm_A_inverse = max(norm_A1_inverse, norm_A2_inverse, norm_A3_inverse)
 condition_A = norm_A * norm_A_inverse
