@@ -172,6 +172,21 @@ A1 = [row[0:2] for row in A[0:2]] #matrix 1 A[0:2] selects the rows while row[0:
 A2 = [row[2:4] for row in A[2:4]] #matrix 2
 A3 = [row[4:6] for row in A[4:6]] #matrix 3
 
+#figuring out where the iterative method fails
+b1 = b[0:2]
+b2 = b[2:4]
+b3 = b[4:6]
+
+print("Iterative Solution A1:",
+      gauss_seidel_iterative_technique(A1,b1,1e-5,1000))
+
+print("Iterative Solution A2:",
+      gauss_seidel_iterative_technique(A2,b2,1e-5,1000))
+
+print("Iterative Solution A3:",
+      gauss_seidel_iterative_technique(A3,b3,1e-5,1000))
+#little bit of a detour from the condition number calculations but still worth exploring
+
 determinant_A1 = A1[0][0]*A1[1][1] - A1[1][0]*A1[0][1] #1/(ad-bc) on outside
 A1_inverse = [[A1[1][1]/determinant_A1, -A1[0][1]/determinant_A1],[-A1[1][0]/determinant_A1, A1[0][0]/determinant_A1]] #flipping diangol and - corners
 
@@ -200,11 +215,6 @@ condition_A1 = norm_A1 * norm_A1_inverse
 condition_A2 = norm_A2 * norm_A2_inverse
 condition_A3 = norm_A3 * norm_A3_inverse
 #looks for each individual condition number of our 3 blocks multiplying the infinity norms
-
-print("Condition Number A1:", condition_A1)
-print("Condition Number A2:", condition_A2)
-print("Condition Number A3:", condition_A3)
-#just a check for me to see everything is going as expected
 norm_A = max(norm_A1, norm_A2, norm_A3)
 norm_A_inverse = max(norm_A1_inverse, norm_A2_inverse, norm_A3_inverse)
 condition_A = norm_A * norm_A_inverse
