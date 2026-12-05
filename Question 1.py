@@ -2,7 +2,7 @@ import math
 alpha = 1  # given
 beta = 1   # given
 U = .5    # asked him in class about initial guess of U, so I think this should be good
-def equations(r, theta): #sets up equations to solve for
+def equations_with_trig(r, theta): #sets up equations to solve for
     radial = [
         math.cos(theta)/r, #C1
         math.cos(theta)/r**3, #D1
@@ -20,10 +20,31 @@ def equations(r, theta): #sets up equations to solve for
 
     return radial, tangential #equations double-checked (idea is that we distribute each individual component)
 
+def equations_with_cancellation(r):
+    radial = [
+        1/r, #C1
+        1/r**3,
+        1/(4*r**2),
+        1/(4*r**4),
+        1/(4*r**3),
+        1/(4*r**5)
+    ]
+
+    tangential = [
+        -1/(2*r),
+        1/(2*r**3),
+        0,
+        1/(2*r**4),
+        1/(16*r**3),
+        3/(16*r**5)
+    ]
+
+    return radial,tangential
+
 # Given values to start Q1
 r = 1 #constant throughout
 theta = math.pi/4 #placeholder, asks for +/-pi/2 (front and back of squirmer) but this singularity occurs
-radial, tangential = equations(r, theta)
+radial, tangential = equations_with_cancellation(r)
 print(radial)
 print(tangential)
 
@@ -56,7 +77,7 @@ A[4][5] = radial[5] #D3 (5,6) spot
 A[5][4] = tangential[4] #C3 (6,5) spot
 A[5][5] = tangential[5] #D3 (6,6) spot
 
-def create_b(U): #gies me b in terms of a variable U rather than initially hardcoding each U. This will allow us to alter U later on
+def create_b_with_trig(U): #gies me b in terms of a variable U rather than initially hardcoding each U. This will allow us to alter U later on
     b = [U * math.cos(theta), #b_1
         (1-U) * math.sin(theta), #b_2
         0, #b_3
@@ -64,7 +85,19 @@ def create_b(U): #gies me b in terms of a variable U rather than initially hardc
         0, #b_5
         (beta/8) * math.sin(theta) * (3+5*math.cos(2*theta))] #b_6
     return b #gives me my b vector
-b = create_b(U) #just calls the definition and sets it as required variable
+#just calls the definition and sets it as required variable
+
+def create_b_with_cancellation(U):
+    b = [
+        U,
+        1-U,
+        0,
+        alpha/2,
+        0,
+        beta/8
+    ]
+    return b
+b = create_b_with_cancellation(U)
 
 print("Coefficient Matrix A | b") #visuallizing matrix to make sure everything is done correctly
 for i in range(n):
@@ -102,7 +135,6 @@ def gaussian_elimination(A, b, n, tolerance):  # Direct method
         x[i] = (b[i] - total) / A[i][i] #solves the current unknown
     return x #completed vector solution
 
-
 def gauss_seidel_iterative_technique (A,b,tolerance,max_iterations): #iterative technique that updates approximation as we go along
     n = len(b) #sets up number of unknowns and equations
     x_0 = [0.0 for i in range(n)]  #initial guess of all zeros
@@ -127,7 +159,7 @@ def gauss_seidel_iterative_technique (A,b,tolerance,max_iterations): #iterative 
     return None, k-1 #same idea as before just double-checking to make sure we actually got to the iteration
 
 def solve_coefficients(U):
-    b = create_b(U)
+    b = create_b_with_cancellation(U)
     x = gaussian_elimination(A, b, n, 1e-5)
     return x
 
