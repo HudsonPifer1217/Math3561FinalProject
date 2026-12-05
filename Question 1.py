@@ -135,57 +135,55 @@ def gaussian_elimination(A, b, n, tolerance):  # Direct method
         x[i] = (b[i] - total) / A[i][i] #solves the current unknown
     return x #completed vector solution
 
-def gauss_seidel_iterative_technique (A,b,tolerance,max_iterations): #iterative technique that updates approximation as we go along
-    n = len(b) #sets up number of unknowns and equations
-    x_0 = [0.0 for i in range(n)]  #initial guess of all zeros
-    k = 1 #iteration count
-    while k <= max_iterations: #maxes out the number of iterations available and keeps running till we get to it
-        x = [0.0 for i in range(n)] #current approximation
-        for i in range(n): #step 3 of alogrithm
-            sum_new = 0 #need two summations (different than Jacobi)
-            sum_old = 0 #same idea of sum_old as Jacobi
-            for j in range(0, i): #remember that our first entry is 0 and our last is i-1
-                sum_new += A[i][j] * x[j] #pulled form alogrithm
+def relaxation_technique(A,b,tolerance,max_iterations,omega):
+    n = len(b)  # sets up number of unknowns and equations
+    x_0 = [0.0 for i in range(n)]  # initial guess of all zeros
+    k = 1  # iteration count
+    while k <= max_iterations:  # maxes out the number of iterations available and keeps running till we get to it
+        x = [0.0 for i in range(n)]  # current approximation
+        for i in range(n):  # step 3 of alogrithm
+            sum_new = 0  # need two summations (different than Jacobi)
+            sum_old = 0  # same idea of sum_old as Jacobi
+            for j in range(0, i):  # remember that our first entry is 0 and our last is i-1
+                sum_new += A[i][j] * x[j]  # pulled form alogrithm
             # Second summation: previous values
-            for j in range(i + 1, n): #starts at 1 and ends at our last entry
-                sum_old += A[i][j] * x_0[j] #creates same old sum as in Jacobi
-            x[i] = (b[i] - sum_new - sum_old) / A[i][i] #again manipulates equations making summations into the defined variables
-        error = max(abs(x[i] - x_0[i]) for i in range(n)) #looks at infinity norm and gives us our error values
-        if error < tolerance: #meaning success
-            return x, k #we get the vector and iterations
-        k += 1 #if it is not successful on that go we add another iterations
-        x_0 = x[:] #sets new "old' so that we can run it again
-    print("Maximum Number of Iterations Exceeded")
-    return None, k-1 #same idea as before just double-checking to make sure we actually got to the iteration
+            for j in range(i + 1, n):  # starts at 1 and ends at our last entry
+                sum_old += A[i][j] * x_0[j]  # creates same old sum as in Jacobi
+            x[i] = (1-omega)*x_0[i] + (omega/A[i][i])*(b[i]-sum_new-sum_old) # again manipulates equations making summations into the defined variables
+        error = max(abs(x[i] - x_0[i]) for i in range(n))  # looks at infinity norm and gives us our error values
+        if error < tolerance:  # meaning success
+            return x, k  # we get the vector and iterations
+        k += 1  # if it is not successful on that go we add another iterations
+        x_0 = x[:]  # sets new "old' so that we can run it again
+    return None, k - 1  # same idea as before just double-checking to make sure we actually got to the iteration
 
 def solve_coefficients(U):
     b = create_b_with_cancellation(U)
     x = gaussian_elimination(A, b, n, 1e-5)
     return x
 
-print(solve_coefficients(U))
-print(gauss_seidel_iterative_technique(A,b,1e-5,max_iterations=1000))
+print(f"Solution of Direct Method using Gaussian Elimination: {solve_coefficients(U)}")
+best_omega = None
+best_iterations = 1001
+best_solution = None
 
-#for condition numbers and potentially above, it'll be easier to split the matrix into 3, 2x2 blocks
+for i in range(1, 200): #cycles through various i values from 1 to 199
+    omega = i/100 #keeps our inequality = or between .01 and 1.99
+    solution, iterations = relaxation_technique(A,b,1e-5,1000,omega) #runs the relaxed technique
+    if solution is not None and iterations < best_iterations: #gives us an actual solutions with iterations better than any previous in loop
+        best_omega = omega
+        best_iterations = iterations
+        best_solution = solution
+
+
+print("Optimal Omega:", best_omega)
+print("Minimum Iterations:", best_iterations)
+print("Solution using Relaxed Gauss Seidel:", best_solution)
+#we use the relxation technique to do this since the Gauss Seidel and Jacobi don't converge
 
 A1 = [row[0:2] for row in A[0:2]] #matrix 1 A[0:2] selects the rows while row[0:2] selects the columns
 A2 = [row[2:4] for row in A[2:4]] #matrix 2
 A3 = [row[4:6] for row in A[4:6]] #matrix 3
-
-#figuring out where the iterative method fails
-b1 = b[0:2]
-b2 = b[2:4]
-b3 = b[4:6]
-
-print("Iterative Solution A1:",
-      gauss_seidel_iterative_technique(A1,b1,1e-5,1000))
-
-print("Iterative Solution A2:",
-      gauss_seidel_iterative_technique(A2,b2,1e-5,1000))
-
-print("Iterative Solution A3:",
-      gauss_seidel_iterative_technique(A3,b3,1e-5,1000))
-#little bit of a detour from the condition number calculations but still worth exploring
 
 determinant_A1 = A1[0][0]*A1[1][1] - A1[1][0]*A1[0][1] #1/(ad-bc) on outside
 A1_inverse = [[A1[1][1]/determinant_A1, -A1[0][1]/determinant_A1],[-A1[1][0]/determinant_A1, A1[0][0]/determinant_A1]] #flipping diangol and - corners
