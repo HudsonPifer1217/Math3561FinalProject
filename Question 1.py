@@ -18,33 +18,27 @@ def equations_with_trig(r, theta): #sets up equations to solve for
         math.sin(2*theta)/(2*r**4), #D2
         math.sin(theta)*(3+5*math.cos(2*theta))/(16*r**3), #C3
         3/(16*r**5)*math.sin(theta)*(3+5*math.cos(2*theta))] #D3
-
     return radial, tangential #equations double-checked (idea is that we distribute each individual component)
 
 def equations_with_cancellation(r):
     radial = [
         1/r, #C1
-        1/r**3,
-        1/(4*r**2),
-        1/(4*r**4),
-        1/(4*r**3),
-        1/(4*r**5)
-    ]
-
+        1/r**3, #D1
+        1/(4*r**2), #C2
+        1/(4*r**4), #D2
+        1/(4*r**3), #C3
+        1/(4*r**5)] #D3
     tangential = [
-        -1/(2*r),
-        1/(2*r**3),
-        0,
-        1/(2*r**4),
-        1/(16*r**3),
-        3/(16*r**5)
-    ]
-
-    return radial,tangential
-
+        -1/(2*r), #C1
+        1/(2*r**3), #D1
+        0, #C2
+        1/(2*r**4), #D2
+        1/(16*r**3), #C3
+        3/(16*r**5)] #D3
+    return radial,tangential #returns values for radial and tangential directions without the trig functions effecting coefficient matrix or b vector
 # Given values to start Q1
 r = 1 #constant throughout
-theta = math.pi/4 #placeholder, asks for +/-pi/2 (front and back of squirmer) but this singularity occurs
+theta = math.pi/4 #placeholder, asks for +/-pi/2 (front and back of squirmer) but singularity occurs (Use without trig for question 1)
 radial, tangential = equations_with_cancellation(r)
 print(radial)
 print(tangential)
@@ -52,9 +46,9 @@ print(tangential)
 n = 6 #number of unknowns
 A = [] #start with empty list
 for i in range(n): #(0 to 5)
-    row = []
+    row = [] #initialize 6 seperate rows
     for j in range(n):
-        row.append(0.0)
+        row.append(0.0) #fill the rows out with columns of all 0's
     A.append(row) #use range of n to create 6x6 (remember start at 0 end at 5)
 
 #C1 and D1 for both
@@ -77,8 +71,8 @@ A[4][5] = radial[5] #D3 (5,6) spot
 
 A[5][4] = tangential[4] #C3 (6,5) spot
 A[5][5] = tangential[5] #D3 (6,6) spot
-
-def create_b_with_trig(U): #gies me b in terms of a variable U rather than initially hardcoding each U. This will allow us to alter U later on
+#overall just filling in our matrix and the radial and tangential components are built from equations_with_cancellation
+def create_b_with_trig(U): #gives b in terms of a variable U rather than initially hardcoding each U. This will allow us to alter U later on
     b = [U * math.cos(theta), #b_1
         (1-U) * math.sin(theta), #b_2
         0, #b_3
@@ -87,7 +81,6 @@ def create_b_with_trig(U): #gies me b in terms of a variable U rather than initi
         (beta/8) * math.sin(theta) * (3+5*math.cos(2*theta))] #b_6
     return b #gives me my b vector
 #just calls the definition and sets it as required variable
-
 def create_b_with_cancellation(U):
     b = [
         U,
@@ -99,18 +92,18 @@ def create_b_with_cancellation(U):
     ]
     return b
 b = create_b_with_cancellation(U)
-
+#we use both seperate b's like the coefficient matrix so that we can have one in terms of trig and one without
 print("Coefficient Matrix A | b") #visuallizing matrix to make sure everything is done correctly
-for i in range(n):
-    for j in range(n):
-        print(f"{A[i][j]:10.6f}", end=" ") #loops through different values in matrix, 10.6f represents decimals and formatting
-    print(f" | {b[i]:10.6f}") #for b
+for i in range(n): #rows
+    for j in range(n): #columns
+        print(f"{A[i][j]:10.6f}", end=" ") #loops through different values in matrix, 10.6f represents decimals and formatting to give it a cleaner look
+    print(f" | {b[i]:10.6f}") #for b, same as above
 
 def gaussian_elimination(A, b, n, tolerance):  # Direct method
     A = [row[:] for row in A]  # Preserve original matrix [:] slices to creates a copy of each individual row
     b = b[:] #preserves b as specified above with A (no need for a loop since its just one column)
     for i in range(n-1): #goes through each column except for the last one
-        p = i #initially looks at diagnol entry
+        p = i #initially looks at diaganol entry
         while p < n and abs(A[p][i]) < tolerance: #arbitrary tolerance just for now allows us to treat an entry as 0, along
             p += 1 #moves down one row in same column looking for a non-zero pivot (based on tolerance)
         if p == n:
@@ -136,7 +129,7 @@ def gaussian_elimination(A, b, n, tolerance):  # Direct method
         x[i] = (b[i] - total) / A[i][i] #solves the current unknown
     return x #completed vector solution
 
-def relaxation_technique(A,b,tolerance,max_iterations,omega):
+def relaxation_technique(A,b,tolerance,max_iterations,omega): #same as Gauss-Seidel but with just the omega term to handle the residual
     n = len(b)  # sets up number of unknowns and equations
     x_0 = [0.0 for i in range(n)]  # initial guess of all zeros
     k = 1  # iteration count
@@ -161,7 +154,7 @@ def relaxation_technique(A,b,tolerance,max_iterations,omega):
 def solve_coefficients(U):
     b = create_b_with_cancellation(U)
     x = gaussian_elimination(A, b, n, 1e-5)
-    return x
+    return x #gives me my coefficients with Gaussian Elimination
 
 print(f"Solution of Direct Method using Gaussian Elimination: {solve_coefficients(U)}")
 best_omega = None
@@ -172,34 +165,32 @@ for i in range(1, 200): #cycles through various i values from 1 to 199
     omega = i/100 #keeps our inequality = or between .01 and 1.99
     solution, iterations = relaxation_technique(A,b,1e-5,1000,omega) #runs the relaxed technique
     if solution is not None and iterations < best_iterations: #gives us an actual solutions with iterations better than any previous in loop
-        best_omega = omega
-        best_iterations = iterations
-        best_solution = solution
+        best_omega = omega #saves the best omega
+        best_iterations = iterations #saves the omega that gives us the best iteration and iteration count
+        best_solution = solution #gives us the solution as it follows above (everything is in terms of iterations)
+print("Optimal Omega:", best_omega) #just to show up after running it
+print("Minimum Iterations:", best_iterations) #just to show up after running it
+print("Solution using Relaxed Gauss Seidel:", best_solution) #just to show up after running it
+#we use the relaxation technique to do this since the Gauss Seidel and Jacobi don't converge (we can look at spectral radius next)
 
-
-print("Optimal Omega:", best_omega)
-print("Minimum Iterations:", best_iterations)
-print("Solution using Relaxed Gauss Seidel:", best_solution)
-#we use the relxation technique to do this since the Gauss Seidel and Jacobi don't converge
-
-# Efficiency comparison
+# We need to compare efficiency for question 1, so a time trial is probably the best way to do it, as well as iterations
 repetitions = 10000
 # Gaussian Elimination
 start = time.perf_counter()
-for i in range(repetitions):
+for i in range(repetitions): #runs it many times so that we can average the time rather than taking a single value
     gaussian_elimination(A, b, n, 1e-5)
-end = time.perf_counter()
-direct_time = (end - start) / repetitions
+end = time.perf_counter() #stops timer after 10000 different runs
+direct_time = (end - start) / repetitions #we take the total time it took - the time it began and divide the quantity by repetitions for average
 # Relaxed Gauss-Seidel
 start = time.perf_counter()
 for i in range(repetitions):
     relaxation_technique(A, b, 1e-5, 1000, best_omega)
 end = time.perf_counter()
-iterative_time = (end - start) / repetitions
+iterative_time = (end - start) / repetitions #same idea as above but with relaxed iterative method
 # Comparing efficiency
 print("Average Gaussian Elimination Time:", direct_time)
 print("Average Relaxation Time:", iterative_time)
-print("Iterative/Direct Time Ratio:", iterative_time/direct_time)
+print("Iterative/Direct Time Ratio:", iterative_time/direct_time) #gives us the ratio to report in paper
 
 A1 = [row[0:2] for row in A[0:2]] #matrix 1 A[0:2] selects the rows while row[0:2] selects the columns
 A2 = [row[2:4] for row in A[2:4]] #matrix 2
@@ -224,36 +215,22 @@ def infinity_norm(A):
     return max(row_sums) #returns largest row sum
 
 def spectral_radius(A):
-    return abs((A[0][1]*A[1][0]) / (A[0][0]*A[1][1]))
+    return abs((A[0][1]*A[1][0]) / (A[0][0]*A[1][1])) #just take the opposite diagnol and divide by main daignol for each A_1,A_2,A_3
 
 rho_A1 = spectral_radius(A1)
 rho_A2 = spectral_radius(A2)
 rho_A3 = spectral_radius(A3)
+#gives us spectral radius of each
+rho_A = max(rho_A1, rho_A2, rho_A3) #takes max of each to give us total
 
-rho_A = max(rho_A1, rho_A2, rho_A3)
-
-print("Spectral Radius A1:", rho_A1)
-print("Spectral Radius A2:", rho_A2)
-print("Spectral Radius A3:", rho_A3)
 print("Overall Spectral Radius:", rho_A)
 norm_A1 = infinity_norm(A1)
-print(norm_A1)
 norm_A2 = infinity_norm(A2)
-print(norm_A2)
 norm_A3 = infinity_norm(A3)
-print(norm_A3)
 norm_A1_inverse = infinity_norm(A1_inverse)
-print(norm_A1_inverse)
 norm_A2_inverse = infinity_norm(A2_inverse)
-print(norm_A2_inverse)
-norm_A3_inverse = infinity_norm(A3_inverse)
-print(norm_A3_inverse)
-condition_A1 = norm_A1 * norm_A1_inverse
-condition_A2 = norm_A2 * norm_A2_inverse
-condition_A3 = norm_A3 * norm_A3_inverse
-#looks for each individual condition number of our 3 blocks multiplying the infinity norms
+norm_A3_inverse = infinity_norm(A3_inverse) #solves for the infinity norm of each of our 6 pieces
 norm_A = max(norm_A1, norm_A2, norm_A3)
 norm_A_inverse = max(norm_A1_inverse, norm_A2_inverse, norm_A3_inverse)
-condition_A = norm_A * norm_A_inverse
+condition_A = norm_A * norm_A_inverse #after taking max of each we want to multiply them out
 print("Overall Condition Number:", condition_A)
-#looks for max of each and multiplies them out
