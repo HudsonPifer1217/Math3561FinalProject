@@ -40,9 +40,6 @@ def equations_with_cancellation(r):
 r = 1 #constant throughout
 theta = math.pi/4 #placeholder, asks for +/-pi/2 (front and back of squirmer) but singularity occurs (Use without trig for question 1)
 radial, tangential = equations_with_cancellation(r)
-print(radial)
-print(tangential)
-
 n = 6 #number of unknowns
 A = [] #start with empty list
 for i in range(n): #(0 to 5)
