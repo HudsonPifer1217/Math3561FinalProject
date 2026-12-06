@@ -223,12 +223,31 @@ def infinity_norm(A):
         row_sums.append(total) #keeps a track of each row
     return max(row_sums) #returns largest row sum
 
+def spectral_radius(A):
+    return abs((A[0][1]*A[1][0]) / (A[0][0]*A[1][1]))
+
+rho_A1 = spectral_radius(A1)
+rho_A2 = spectral_radius(A2)
+rho_A3 = spectral_radius(A3)
+
+rho_A = max(rho_A1, rho_A2, rho_A3)
+
+print("Spectral Radius A1:", rho_A1)
+print("Spectral Radius A2:", rho_A2)
+print("Spectral Radius A3:", rho_A3)
+print("Overall Spectral Radius:", rho_A)
 norm_A1 = infinity_norm(A1)
+print(norm_A1)
 norm_A2 = infinity_norm(A2)
+print(norm_A2)
 norm_A3 = infinity_norm(A3)
+print(norm_A3)
 norm_A1_inverse = infinity_norm(A1_inverse)
+print(norm_A1_inverse)
 norm_A2_inverse = infinity_norm(A2_inverse)
+print(norm_A2_inverse)
 norm_A3_inverse = infinity_norm(A3_inverse)
+print(norm_A3_inverse)
 condition_A1 = norm_A1 * norm_A1_inverse
 condition_A2 = norm_A2 * norm_A2_inverse
 condition_A3 = norm_A3 * norm_A3_inverse
