@@ -1,4 +1,5 @@
 import math
+import time
 alpha = 1  # given
 beta = 1   # given
 U = .5    # asked him in class about initial guess of U, so I think this should be good
@@ -180,6 +181,25 @@ print("Optimal Omega:", best_omega)
 print("Minimum Iterations:", best_iterations)
 print("Solution using Relaxed Gauss Seidel:", best_solution)
 #we use the relxation technique to do this since the Gauss Seidel and Jacobi don't converge
+
+# Efficiency comparison
+repetitions = 10000
+# Gaussian Elimination
+start = time.perf_counter()
+for i in range(repetitions):
+    gaussian_elimination(A, b, n, 1e-5)
+end = time.perf_counter()
+direct_time = (end - start) / repetitions
+# Relaxed Gauss-Seidel
+start = time.perf_counter()
+for i in range(repetitions):
+    relaxation_technique(A, b, 1e-5, 1000, best_omega)
+end = time.perf_counter()
+iterative_time = (end - start) / repetitions
+# Comparing efficiency
+print("Average Gaussian Elimination Time:", direct_time)
+print("Average Relaxation Time:", iterative_time)
+print("Iterative/Direct Time Ratio:", iterative_time/direct_time)
 
 A1 = [row[0:2] for row in A[0:2]] #matrix 1 A[0:2] selects the rows while row[0:2] selects the columns
 A2 = [row[2:4] for row in A[2:4]] #matrix 2
