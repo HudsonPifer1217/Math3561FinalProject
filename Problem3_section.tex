@@ -1,0 +1,202 @@
+% =====================================================================
+% Problem 3 -- Propulsion Speed
+% Requires: amsmath, booktabs, graphicx (already used for Table 1 style)
+% Figure file: figures/q3_quadrature_convergence.png
+% =====================================================================
+
+\section*{Problem 3 Methods}
+
+\subsection*{Force-Free Condition}
+
+The squirmer swims freely, so the total force on its surface in the swimming
+direction must vanish. This gives the force-free condition, Eq.~(2),
+\[
+\int_0^{2\pi}\!\!\int_0^{\pi} \Sigma_z(1,\theta)\,\sin\theta \, d\theta \, d\phi = 0 .
+\]
+Because the flow is axisymmetric ($\partial/\partial\phi = 0$), the integrand
+does not depend on $\phi$, and the outer integral contributes only a factor of
+$2\pi$:
+\[
+\int_0^{2\pi}\!\!\int_0^{\pi} \Sigma_z \sin\theta \, d\theta \, d\phi
+= 2\pi \int_0^{\pi} \Sigma_z(1,\theta)\,\sin\theta \, d\theta .
+\]
+The factor $2\pi$ does not change the root, so we solve the one-dimensional
+condition
+\[
+F(U) \;=\; \int_0^{\pi} \Sigma_z(1,\theta;U)\,\sin\theta \, d\theta \;=\; 0 .
+\]
+The factor $\sin\theta$ comes from the surface element of the unit sphere,
+$dA = r^2\sin\theta\,d\theta\,d\phi$ with $r=1$.
+
+\subsection*{Evaluating $F(U)$}
+
+Each evaluation of $F(U)$ combines the methods of Problems 1 and 2:
+\begin{enumerate}
+  \item Build the right-hand side $\mathbf{b}(U) = [\,U,\; 1-U,\; 0,\; \alpha/2,\; 0,\; \beta/8\,]^T$
+        and solve $A\mathbf{x} = \mathbf{b}(U)$ for $C_1, D_1, C_2, D_2, C_3, D_3$
+        using the Gaussian elimination routine from Problem 1. Only $\mathbf{b}$
+        depends on $U$; the matrix $A$ is unchanged.
+  \item Approximate $\partial v_r/\partial r$, $\partial v_\theta/\partial r$, and
+        $\partial v_r/\partial\theta$ at $r=1$ with the five-point forward-difference
+        formula from Problem 2, using $h = 3.86522\times10^{-4}$.
+  \item Form $\sigma_{rr}(1,\theta)$ and $\sigma_{\theta r}(1,\theta)$ from
+        Eqs.~(3)--(4) and the supplied pressure, then
+        $\Sigma_z = \sigma_{rr}\cos\theta - \sigma_{\theta r}\sin\theta$.
+  \item Integrate $g(\theta) = \Sigma_z(1,\theta)\sin\theta$ over $[0,\pi]$ with
+        one of the quadrature rules below.
+\end{enumerate}
+
+\subsection*{Quadrature}
+
+\textbf{Composite Simpson's rule.} With an even number of subintervals $n$,
+$h = \pi/n$, and nodes $\theta_i = ih$,
+\[
+\int_0^{\pi} g(\theta)\,d\theta \approx \frac{h}{3}\left[\, g(\theta_0)
++ 2\sum_{j=1}^{n/2-1} g(\theta_{2j}) + 4\sum_{j=1}^{n/2} g(\theta_{2j-1})
++ g(\theta_n) \right],
+\]
+with error $-\tfrac{\pi}{180}h^4 g^{(4)}(\mu)$ for some $\mu\in(0,\pi)$.
+We use $n = 128$.
+
+\textbf{Gauss--Legendre quadrature.} On $[-1,1]$ the $n$-point rule is
+$\int_{-1}^{1} f(t)\,dt \approx \sum_{i=1}^{n} c_i f(t_i)$, where the $t_i$ are
+the roots of the Legendre polynomial $P_n$ and the $c_i$ are the tabulated
+weights. An interval $[a,b]$ is mapped to $[-1,1]$ by
+$\theta = \tfrac12\left[(b-a)t + a + b\right]$, so that
+\[
+\int_a^b g(\theta)\,d\theta \approx \frac{b-a}{2}\sum_{i=1}^{n} c_i\,
+g\!\left(\frac{(b-a)t_i + a + b}{2}\right).
+\]
+A single 2-, 3-, or 4-point rule on all of $[0,\pi]$ cannot resolve the
+oscillations of $g(\theta)$, which contains harmonics up to $\sin 5\theta$.
+We therefore apply the 4-point rule on each of $m$ equal subintervals
+(composite Gauss--Legendre), using $m = 10$ (40 function evaluations).
+
+\subsection*{Root-Finding}
+
+We solve $F(U) = 0$ with two methods.
+
+\textbf{Bisection} on $[0,1]$, where $F(0) > 0$ and $F(1) < 0$: set
+$p = a + (b-a)/2$ and keep the half-interval on which $F$ changes sign,
+stopping when $(b-a)/2 < 10^{-10}$.
+
+\textbf{Secant method} with $p_0 = 0$, $p_1 = 1$:
+\[
+p_{k+1} = p_k - F(p_k)\,\frac{p_k - p_{k-1}}{F(p_k) - F(p_{k-1})},
+\]
+stopping when $|p_{k+1} - p_k| < 10^{-9}$.
+
+\section*{Problem 3 Results and Analysis}
+
+\subsection*{Quadrature Accuracy}
+
+To measure the quadrature error alone, we evaluate $F(U)$ at the test value
+$U = 0.3$, where the analytical value from Problem 4 is $F(0.3) = 2 - 3(0.3) = 1.1$.
+Table~\ref{tab:q3quad} and Figure~\ref{fig:q3conv} show the results.
+
+\begin{table}[h]
+\centering
+\caption{Quadrature error in $F(U)$ at $U = 0.3$ (exact value $1.1$).}
+\label{tab:q3quad}
+\begin{tabular}{lrr}
+\toprule
+Method & Approximation & Absolute Error \\
+\midrule
+Simpson, $n=4$    & 1.973888 & $8.74\times10^{-1}$ \\
+Simpson, $n=8$    & 1.049116 & $5.09\times10^{-2}$ \\
+Simpson, $n=16$   & 1.097892 & $2.11\times10^{-3}$ \\
+Simpson, $n=32$   & 1.099879 & $1.21\times10^{-4}$ \\
+Simpson, $n=64$   & 1.099993 & $7.43\times10^{-6}$ \\
+Simpson, $n=128$  & 1.100000 & $4.62\times10^{-7}$ \\
+\midrule
+Gauss--Legendre, 2-point & 0.343207 & $7.57\times10^{-1}$ \\
+Gauss--Legendre, 3-point & $-0.660132$ & $1.76\times10^{0}$ \\
+Gauss--Legendre, 4-point & 2.040182 & $9.40\times10^{-1}$ \\
+\midrule
+Composite GL (4-pt), $m=2$ & 1.090581 & $9.42\times10^{-3}$ \\
+Composite GL (4-pt), $m=4$ & 1.100019 & $1.95\times10^{-5}$ \\
+Composite GL (4-pt), $m=8$ & 1.100000 & $4.57\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/q3_quadrature_convergence.png}
+\caption{Quadrature error in $F(0.3)$ versus the number of function evaluations.}
+\label{fig:q3conv}
+\end{figure}
+
+Once $n \geq 16$, each doubling of $n$ reduces the Simpson error by a factor of
+about 16, which is the $O(h^4)$ rate predicted by its error term. A single
+Gauss--Legendre rule on $[0,\pi]$ is inaccurate for every tested $n$, and the
+3-point rule is worse than the 2-point rule. This happens because Gaussian
+quadrature is exact only for polynomials of degree at most $2n-1$, and the
+oscillatory integrand is poorly approximated by such low-degree polynomials
+over the whole interval. Applied on subintervals, the 4-point rule converges
+rapidly, with the error falling by a factor of about 450 per doubling of $m$.
+For a similar number of function evaluations, composite Gauss--Legendre is
+several orders of magnitude more accurate than composite Simpson (for example,
+$4.6\times10^{-8}$ with 32 evaluations versus $4.6\times10^{-7}$ with 129).
+
+\subsection*{Propulsion Speed}
+
+Table~\ref{tab:q3root} reports the propulsion speed for $\alpha = \beta = 1$
+from each combination of quadrature rule and root-finding method.
+
+\begin{table}[h]
+\centering
+\caption{Propulsion speed $U$ for $\alpha=\beta=1$.}
+\label{tab:q3root}
+\begin{tabular}{llrrr}
+\toprule
+Quadrature & Root-Finder & $U$ & $|U - 2/3|$ & Iterations \\
+\midrule
+Simpson ($n=128$)        & Bisection & 0.666666512 & $1.55\times10^{-7}$ & 34 \\
+Simpson ($n=128$)        & Secant    & 0.666666512 & $1.55\times10^{-7}$ & 2 \\
+Composite GL ($m=10$)    & Bisection & 0.666666669 & $2.46\times10^{-9}$ & 34 \\
+Composite GL ($m=10$)    & Secant    & 0.666666669 & $2.43\times10^{-9}$ & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four combinations give
+\[
+U \approx 0.6667 ,
+\]
+in agreement with the analytical value $U = 2/3$. Substituting the computed $U$
+back into the full double integral, Eq.~(2), gives a value on the order of
+$10^{-10}$, confirming that the force-free condition is satisfied.
+
+Bisection requires 34 iterations because it halves the bracket each step, and
+$\log_2(1/10^{-10}) \approx 33.2$. The secant method converges in 2 iterations
+and runs roughly ten times faster. This is because $F(U)$ is linear in $U$:
+the boundary conditions enter $\mathbf{b}$ linearly, so the coefficients, the
+stresses, and their integral are all linear in $U$. The secant line through any
+two points then coincides with $F$, and its first iterate is the root.
+
+\subsection*{Sources of Error}
+
+Because $F$ is linear with slope $F'(U) = -3$, an error $\varepsilon$ in the
+computed integral produces an error of about $\varepsilon/3$ in $U$. The
+Simpson integration error of $4.6\times10^{-7}$ therefore accounts for the
+$1.5\times10^{-7}$ error in $U$, and the smaller composite Gauss--Legendre
+error explains its more accurate result. The remaining error in $U$ comes from
+the quadrature, not from the root-finder, whose tolerance is far smaller.
+
+The finite-difference step size affects $U$ only weakly near the optimum from
+Problem 2. Varying $h$ from $10^{-3}$ to $10^{-6}$ changes $U$ by less than
+$10^{-9}$, whereas $h = 10^{-1}$ gives an error of $4.3\times10^{-4}$ (truncation)
+and $h = 10^{-10}$ gives an error of $7.4\times10^{-7}$ (round-off). The step size
+$h = 3.86522\times10^{-4}$ selected in Problem 2 lies within this stable range.
+
+\subsection*{Dependence on $\alpha$ and $\beta$}
+
+Repeating the calculation for $\alpha \in \{-1,0,1\}$ and $\beta \in \{-5,0,5\}$
+gives $U \approx 0.666667$ in all nine cases, with variations below
+$6\times10^{-7}$ that track $\beta$ and are due to discretization error.
+The propulsion speed is therefore independent of $\alpha$ and $\beta$: the second
+and third modes reshape the flow around the squirmer but exert no net force in
+the swimming direction. This agrees with Lighthill's first-order result
+$U = \tfrac{2}{3}B_1$, in which only the first tangential mode drives
+propulsion; here $B_1 = 1$.
